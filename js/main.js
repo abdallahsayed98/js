@@ -15,10 +15,6 @@ var toastElm = document.getElementById("toast");
 var toastBodyElm = document.getElementById("toastBody");
 var bootstrapToast = new bootstrap.Toast(toastElm, { delay: 1000 });
 
-var nameAlert = document.getElementById("nameAlert");
-var priceAlert = document.getElementById("priceAlert");
-var categoryAlert = document.getElementById("categoryAlert");
-var descriptionAlert = document.getElementById("descriptionAlert");
 
 var productList = []; //!  [] [] []
 
@@ -37,71 +33,40 @@ displayProductList(); //! reload
 
 var currentUpdateIndex;
 
-function validateProductName() {
-  var regex = /^[A-Z][a-zA-Z0-9 ]{2,14}$/;
-  if (regex.test(productNameInput.value)) {
-    productNameInput.classList.add("is-valid");
-    productNameInput.classList.remove("is-invalid");
-    nameAlert.classList.add("d-none");
-    return true;
-  } else {
-    productNameInput.classList.add("is-invalid");
-    productNameInput.classList.remove("is-valid");
-    nameAlert.classList.remove("d-none");
-    return false;
-  }
+// one pattern for each input
+var patterns = {
+  name: /^[A-Z][a-zA-Z0-9 ]{2,14}$/,
+  price: /^(([1-9]\d{1,3}|[1-7]\d{4})(\.\d+)?|80000)$/, // 10 to 80000
+  category: /^(Mobile|Screen|Tablet|Laptop)$/i,
+  desc: /^[\s\S]{5,}$/, // 5 characters or more
+};
+
+// check one input, show or hide its message
+function validate(inputId, alertId, pattern) {
+  var input = document.getElementById(inputId);
+  var alertElm = document.getElementById(alertId);
+  var isValid = pattern.test(input.value);
+
+  input.classList.toggle("is-valid", isValid);
+  input.classList.toggle("is-invalid", !isValid);
+  alertElm.classList.toggle("d-none", isValid);
+
+  return isValid;
 }
-function validateProductPrice() {
-  var price = Number(productPriceInput.value);
-  if (productPriceInput.value !== "" && price >= 10 && price <= 80000) {
-    productPriceInput.classList.add("is-valid");
-    productPriceInput.classList.remove("is-invalid");
-    priceAlert.classList.add("d-none");
-    return true;
-  } else {
-    productPriceInput.classList.add("is-invalid");
-    productPriceInput.classList.remove("is-valid");
-    priceAlert.classList.remove("d-none");
-    return false;
-  }
-}
-function validateProductCategory() {
-  var regex = /^(Mobile|Screen|Tablet|Laptop)$/;
-  if (regex.test(productCategoryInput.value)) {
-    productCategoryInput.classList.add("is-valid");
-    productCategoryInput.classList.remove("is-invalid");
-    categoryAlert.classList.add("d-none");
-    return true;
-  } else {
-    productCategoryInput.classList.add("is-invalid");
-    productCategoryInput.classList.remove("is-valid");
-    categoryAlert.classList.remove("d-none");
-    return false;
-  }
-}
-function validateProductDescription() {
-  var regex = /^.{5,}$/;
-  if (regex.test(productDescInput.value)) {
-    productDescInput.classList.add("is-valid");
-    productDescInput.classList.remove("is-invalid");
-    descriptionAlert.classList.add("d-none");
-    return true;
-  } else {
-    productDescInput.classList.add("is-invalid");
-    productDescInput.classList.remove("is-valid");
-    descriptionAlert.classList.remove("d-none");
-    return false;
-  }
+
+// check all inputs
+function validateForm() {
+  var name = validate("productName", "nameAlert", patterns.name);
+  var price = validate("productPrice", "priceAlert", patterns.price);
+  var category = validate("productCategory", "categoryAlert", patterns.category);
+  var desc = validate("productDesc", "descriptionAlert", patterns.desc);
+
+  return name && price && category && desc;
 }
 
 //! button  onclick="addProduct()">Add Product</button>
 function addProduct() {
-  if (
-    !validateProductName() ||
-    !validateProductPrice() ||
-    !validateProductCategory() ||
-    !validateProductDescription()
-  ) {
+  if (!validateForm()) {
     showToast("Form validation failed! Check invalid fields.", "bg-danger");
     return;
   }
@@ -218,12 +183,7 @@ function setUpFormToUpdateProduct(productIndex) {
 }
 
 function updateProduct() {
-  if (
-    !validateProductName() ||
-    !validateProductPrice() ||
-    !validateProductCategory() ||
-    !validateProductDescription()
-  ) {
+  if (!validateForm()) {
     showToast("Form validation failed! Check invalid fields.", "bg-danger");
     return;
   }
