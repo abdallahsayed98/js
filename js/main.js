@@ -47,7 +47,6 @@ function validate(inputId, alertId, pattern) {
   var alertElm = document.getElementById(alertId);
   var isValid = pattern.test(input.value);
 
-  input.classList.toggle("is-valid", isValid);
   input.classList.toggle("is-invalid", !isValid);
   alertElm.classList.toggle("d-none", isValid);
 
